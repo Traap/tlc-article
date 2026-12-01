@@ -18,7 +18,7 @@
 % added in the 2022-06-01 release. UTF-8 input and text-companion
 % symbols have been in the kernel since earlier releases.
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]%
-\ProvidesClass{tlc-article}[2026/08/10 v1.2.43 Traap LaTeX Class Article]%
+\ProvidesClass{tlc-article}[2026/12/01 v1.2.44 Traap LaTeX Class Article]%
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}%
 \ProcessOptions%
