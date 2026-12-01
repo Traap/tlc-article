@@ -1,23 +1,34 @@
 #!/bin/bash
-# {{{ Deploy a new LaTeX style or package.
+# Install one class or package file into the user TeX tree.
 #
 # Usage:
-#   deploy tlc-article.cls
+#   bin/deploy tlc-article.cls
 #
-# Note:
-#   I use this script to test my deployment before publishing with CTAN.
+# TEXMFHOME is searched before the distribution tree and is writable without
+# root. The destination name is the file's basename with its extension removed,
+# which is the TDS directory tex/latex/<name>/.
 
-deploy() {
-  [[ $# -eq 0 ]] && { echo "Usage: $0 filename"; exit 1; }
+set -euo pipefail
 
-  bin/sayAndDo "sudo mkdir -vp $(kpsewhich -var-value TEXMFDIST)/tex/latex/${1%.*}"
-  bin/sayAndDo "sudo cp -v $1  $(kpsewhich -var-value TEXMFDIST)/tex/latex/${1%.*}/."
-  bin/sayAndDo "sudo mktexlsr  $(kpsewhich -var-value TEXMFDIST)"
-}
+if [[ $# -ne 1 || ! -f $1 ]]; then
+  echo "Usage: $0 package.cls" >&2
+  exit 1
+fi
 
-# -------------------------------------------------------------------------- }}}
-# {{{ Start this script.
+file=$(basename -- "$1")
+name=${file%.*}
+if [[ $file == "$name" || -z $name || $name == *[!a-zA-Z0-9._-]* ]]; then
+  echo "Need a basename with an extension: $file" >&2
+  exit 1
+fi
 
-deploy "$@"
+root=$(kpsewhich -var-value TEXMFHOME)
+if [[ -z $root ]]; then
+  echo "TEXMFHOME is empty" >&2
+  exit 1
+fi
 
-# -------------------------------------------------------------------------- }}}
+dest=$root/tex/latex/$name
+mkdir -p "$dest"
+cp -v "$1" "$dest/"
+mktexlsr "$root"
