@@ -14,7 +14,10 @@
 % -------------------------------------------------------------------------- }}}
 % {{{ Base tlc-article definitions.
 
-\NeedsTeXFormat{LaTeX2e}[2023/11/01]%
+% csvsimple's l3 option is selected with the kernel key-value handler
+% added in the 2022-06-01 release. UTF-8 input and text-companion
+% symbols have been in the kernel since earlier releases.
+\NeedsTeXFormat{LaTeX2e}[2022/06/01]%
 \ProvidesClass{tlc-article}[2026/08/10 v1.2.43 Traap LaTeX Class Article]%
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}%

@@ -16,8 +16,9 @@ Version 1.2.43
 
 ## Installation
 
-Requires LaTeX 2023-11-01 or newer and the dependencies listed in
-`data/required-packages.csv`, including `csvsimple` with its LaTeX3 implementation.
+Requires LaTeX 2022-06-01 or newer. That release added the kernel
+key-value handler used to select `csvsimple`'s LaTeX3 implementation.
+The other dependencies are listed in `data/required-packages.csv`.
 UTF-8 input and text companion symbols are provided by the LaTeX kernel.
 
 Install `tlc-article` with your TeX distribution's package manager whenever
