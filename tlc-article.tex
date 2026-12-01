@@ -206,30 +206,6 @@ packages. The default implementation is shown below:
   \useRuler%                 Typeset header and footer with a ruler.
 }%
 
-\newcommand{\useLogoFile}{%
-  % Keep explicit filenames; otherwise use the graphics driver's search order.
-  \IfFileExists{\tlc@logoFile}{}{%
-    \let\tlc@resolvedLogo\@empty%
-    \@for\tlc@logoExtension:=\Gin@extensions\do{%
-      \ifx\tlc@resolvedLogo\@empty%
-        \IfFileExists{\tlc@logoFile\tlc@logoExtension}{%
-          \edef\tlc@resolvedLogo{\tlc@logoFile\tlc@logoExtension}%
-        }{}%
-      \fi%
-    }%
-    \ifx\tlc@resolvedLogo\@empty\else%
-      \let\tlc@logoFile\tlc@resolvedLogo%
-    \fi%
-  }%
-  \IfFileExists{\tlc@logoFile}%
-  {%
-    \fancyhead[L]{\includegraphics[width=3cm,height=1cm,keepaspectratio]{\tlc@logoFile}}%
-  }%
-  {%
-   % Else: no operation because tlc@logoFile does not exist.
-  }%
-}%
-
 \newcommand{\useVersionFile}{%
   \IfFileExists{\tlc@versionFile}%
   {%
@@ -327,49 +303,58 @@ The extraction methods are shown below.
 \end{lstlisting}
 
 % -------------------------------------------------------------------------- }}}
-% {{{ data/logo.png
+% {{{ data/logo
 
 \newpage
 \subsection{\tlcLG}
 \tlcA\ looks for \texttt{data/logo} using the active graphics driver's
 supported extensions, in its configured search order. With PDF output,
 formats include PDF, PNG, and JPEG. If multiple formats are present, the first
-matching extension wins. The resolved filename is used in file checks and
-debug output. An explicitly configured filename is also supported.
+matching extension wins. The class resolves that name after it reads \tlcAL\
+and before it chooses the header, so file checks, debug output, and either
+header see the same filename. A name that already has an extension is kept.
+Set a different name in \tlcAL.
 
 The logo fits within a 3cm wide by 1cm high box while preserving its aspect
 ratio. If no supported logo file exists, the logo is omitted.
 
 \tlcVspace
 
-\tlcA\ file-check is shown below:
+Resolution and placement are shown below:
 
 \begin{lstlisting}[basicstyle=\ttfamily\tiny]
-% Typeset the logo in the left side of the document header.  Otherwise no
-% operation because tlc@logoFile does not exist.
+% Turn tlc@logoFile into the graphics file the driver would open.
+% tlc@logoReady is true only when that file exists.
 
-\newcommand{\useLogoFile}{%
-  % Keep explicit filenames; otherwise use the graphics driver's search order.
-  \IfFileExists{\tlc@logoFile}{}{%
-    \let\tlc@resolvedLogo\@empty%
+\newif\iftlc@logoReady
+
+\newcommand{\tlc@resolveLogoFile}{%
+  \tlc@logoReadyfalse
+  \filename@parse{\tlc@logoFile}%
+  \let\tlc@logoArea\filename@area
+  \let\tlc@logoBase\filename@base
+  \ifx\filename@ext\relax
+    \let\tlc@resolvedLogo\@empty
     \@for\tlc@logoExtension:=\Gin@extensions\do{%
-      \ifx\tlc@resolvedLogo\@empty%
-        \IfFileExists{\tlc@logoFile\tlc@logoExtension}{%
-          \edef\tlc@resolvedLogo{\tlc@logoFile\tlc@logoExtension}%
+      \ifx\tlc@resolvedLogo\@empty
+        \IfFileExists{\tlc@logoArea\tlc@logoBase\tlc@logoExtension}{%
+          \edef\tlc@resolvedLogo{\tlc@logoArea\tlc@logoBase\tlc@logoExtension}%
         }{}%
       \fi%
     }%
-    \ifx\tlc@resolvedLogo\@empty\else%
-      \let\tlc@logoFile\tlc@resolvedLogo%
+    \ifx\tlc@resolvedLogo\@empty\else
+      \let\tlc@logoFile\tlc@resolvedLogo
+      \tlc@logoReadytrue
     \fi%
-  }%
-  \IfFileExists{\tlc@logoFile}%
-  {%
+  \else
+    \IfFileExists{\tlc@logoFile}{\tlc@logoReadytrue}{}%
+  \fi%
+}%
+
+\newcommand{\useLogoFile}{%
+  \iftlc@logoReady
     \fancyhead[L]{\includegraphics[width=3cm,height=1cm,keepaspectratio]{\tlc@logoFile}}%
-  }%
-  {%
-   % Else: no operation because tlc@logoFile does not exist.
-  }%
+  \fi%
 }%
 \end{lstlisting}
 
@@ -498,10 +483,10 @@ from \tlcVE\ in your \tlcHF.
 \end{enumerate}
 
 % -------------------------------------------------------------------------- }}}
-% {{{ data/logo.png
+% {{{ data/logo
 
 \subsection{\tlcLG}
-\tlcA\ places \tlcLG\ in your header when defined.
+\tlcA\ places \tlcLG\ in your header when a supported logo file resolves.
 
 % -------------------------------------------------------------------------- }}}
 % {{{ debugging
@@ -533,7 +518,7 @@ The \tlcDebug\ command can assist you when you encounter compilation errors usin
   \begin{description}[align=right,labelindent=5cm]%
     \item [tlc@additionalLayout:]\tlcIsDefined{\tlc@additionalLayout}%
     \item [tlc@headerFooter:]\tlcIsDefined{\tlc@headerFooter}%
-    \item [tlc@logoFile:]\tlcIsDefined{\tlc@logoFile}%
+    \item [tlc@logoFile:]\iftlc@logoReady\textcolor{green}{DEFINED}\else\textcolor{red}{NOT DEFINED}\fi%
     \item [tlc@versionFile:]\tlcIsDefined{\tlc@versionFile}%
   \end{description}%
   %
