@@ -267,7 +267,7 @@
   \begin{description}[align=right,labelindent=5cm]%
     \item [tlc@additionalLayout:]\tlcIsDefined{\tlc@additionalLayout}%
     \item [tlc@headerFooter:]\tlcIsDefined{\tlc@headerFooter}%
-    \item [tlc@logoFile:]\tlcIsDefined{\tlc@logoFile}%
+    \item [tlc@logoFile:]\iftlc@logoReady\textcolor{green}{DEFINED}\else\textcolor{red}{NOT DEFINED}\fi%
     \item [tlc@versionFile:]\tlcIsDefined{\tlc@versionFile}%
   \end{description}%
   %
@@ -406,33 +406,49 @@
 }%
 
 % -------------------------------------------------------------------------- }}}
-% {{{ Command: useLogoFile
+% {{{ Command: tlc@resolveLogoFile
 %
-% Typeset the logo in the left side of the document header.  Otherwise no
-% operation because tlc@logoFile does not exist.
+% Turn tlc@logoFile into the graphics file the driver would open.
+% A configured name that already has an extension is kept. Otherwise
+% the first match in the driver's extension list wins. This runs after
+% additional-layout and before the header, so debug and either header
+% see one filename. tlc@logoReady is true only when that file exists.
 
-\newcommand{\useLogoFile}{%
-  % Keep explicit filenames; otherwise use the graphics driver's search order.
-  \IfFileExists{\tlc@logoFile}{}{%
-    \let\tlc@resolvedLogo\@empty%
+\newif\iftlc@logoReady
+
+\newcommand{\tlc@resolveLogoFile}{%
+  \tlc@logoReadyfalse
+  \filename@parse{\tlc@logoFile}%
+  \let\tlc@logoArea\filename@area
+  \let\tlc@logoBase\filename@base
+  \ifx\filename@ext\relax
+    \let\tlc@resolvedLogo\@empty
     \@for\tlc@logoExtension:=\Gin@extensions\do{%
-      \ifx\tlc@resolvedLogo\@empty%
-        \IfFileExists{\tlc@logoFile\tlc@logoExtension}{%
-          \edef\tlc@resolvedLogo{\tlc@logoFile\tlc@logoExtension}%
+      \ifx\tlc@resolvedLogo\@empty
+        \IfFileExists{\tlc@logoArea\tlc@logoBase\tlc@logoExtension}{%
+          \edef\tlc@resolvedLogo{\tlc@logoArea\tlc@logoBase\tlc@logoExtension}%
         }{}%
       \fi%
     }%
-    \ifx\tlc@resolvedLogo\@empty\else%
-      \let\tlc@logoFile\tlc@resolvedLogo%
+    \ifx\tlc@resolvedLogo\@empty\else
+      \let\tlc@logoFile\tlc@resolvedLogo
+      \tlc@logoReadytrue
     \fi%
-  }%
-  \IfFileExists{\tlc@logoFile}%
-  {%
+  \else
+    \IfFileExists{\tlc@logoFile}{\tlc@logoReadytrue}{}%
+  \fi%
+}%
+
+% -------------------------------------------------------------------------- }}}
+% {{{ Command: useLogoFile
+%
+% Typeset the resolved logo in the left side of the document header.
+% No operation unless tlc@resolveLogoFile found a graphics file.
+
+\newcommand{\useLogoFile}{%
+  \iftlc@logoReady
     \fancyhead[L]{\includegraphics[width=3cm,height=1cm,keepaspectratio]{\tlc@logoFile}}%
-  }%
-  {%
-   % Else: no operation because tlc@logoFile does not exist.
-  }%
+  \fi%
 }%
 
 % -------------------------------------------------------------------------- }}}
@@ -502,6 +518,7 @@
 {%
   % Else: no operation because tlc@additionalLayout does not exist.
 }%
+\tlc@resolveLogoFile%
 
 % {{{ Hook: tlc@versionFile
 % -------------------------------------------------------------------------- }}}
