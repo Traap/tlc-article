@@ -1,15 +1,16 @@
 # AI Instructions
 
-Read `~/git/worktree/AGENTS.md` and follow it.
+Use the `worktree-workflow` skill for the shared issue and Worktrunk
+workflow. Read `~/git/worktree/AGENTS.md` for its scope and machine setup.
 
-The branch is `issue/<number>-<lowercase-slug>`. The directory is
-`worktrees/<number>`. The tmux window is `issue#<number>`.
+## This repository
 
-The check is `pdflatex tlc-article.tex` run twice. The default branch
-is `master`. The worktree commands are `~/git/worktree/bin` and the
-hooks are `~/git/worktree/.config/wt.toml`. This checkout does not keep
-a copy of either. It has no dev server, so `worktree-server stop` finds
-no `bin/stopservers` and exits 0.
+- Check: run `pdflatex tlc-article.tex` twice.
+- Default branch: `master`
+- Worktree scripts: `~/git/worktree/bin`
+- Worktrunk project config: `~/git/worktree/.config/wt.toml`
+- There is no dev server; `worktree-server stop` exits 0 when there is no
+  `bin/stopservers` script.
 
 The guide in `doc/tlc-article.pdf` is the committed result. A PDF written
 beside `tlc-article.tex` is a local check product.
